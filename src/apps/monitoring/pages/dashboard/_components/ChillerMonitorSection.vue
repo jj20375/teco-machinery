@@ -61,6 +61,10 @@ function initLine() {
       { offset: 0, color: `${c}40` }, { offset: 1, color: `${c}00` },
     ]),
   });
+  // 前後小時都是 null 的孤立點連不成線，不畫圓點整張圖會看起來是空的
+  // （剛跨日、Collector 剛恢復寫入、或斷線後只剩一小時有讀值時都會遇到），所以只在這種點補一顆圓點。
+  const isolatedDotSize = (values: (number | null)[]) => (_: unknown, params: { dataIndex: number }) =>
+    values[params.dataIndex] != null && values[params.dataIndex - 1] == null && values[params.dataIndex + 1] == null ? 6 : 0;
   lineChart.setOption({
     backgroundColor: 'transparent',
     tooltip: { trigger: 'axis', backgroundColor: '#161B22', borderColor: '#30363D', textStyle: { color: '#F0F6FC', fontSize: 12 }, valueFormatter: (v) => `${v} °C` },
@@ -74,8 +78,8 @@ function initLine() {
     },
     yAxis: { type: 'value', min: 20, max: 28, interval: 4, splitLine: { lineStyle: { color: '#21262D', type: 'dashed' } }, axisLabel: { color: '#8B949E', fontSize: 10, formatter: '{value}°C' } },
     series: [
-      { name: 'B1 溫度', type: 'line', smooth: true, showSymbol: false, data: props.tempTrend.b1Temp, lineStyle: { color: '#00D1B2', width: 2 }, areaStyle: area('#00D1B2') },
-      { name: 'B2 溫度', type: 'line', smooth: true, showSymbol: false, data: props.tempTrend.b2Temp, lineStyle: { color: '#38BDF8', width: 2 }, areaStyle: area('#38BDF8') },
+      { name: 'B1 溫度', type: 'line', smooth: true, showAllSymbol: true, symbol: 'circle', symbolSize: isolatedDotSize(props.tempTrend.b1Temp), data: props.tempTrend.b1Temp, itemStyle: { color: '#00D1B2' }, lineStyle: { color: '#00D1B2', width: 2 }, areaStyle: area('#00D1B2') },
+      { name: 'B2 溫度', type: 'line', smooth: true, showAllSymbol: true, symbol: 'circle', symbolSize: isolatedDotSize(props.tempTrend.b2Temp), data: props.tempTrend.b2Temp, itemStyle: { color: '#38BDF8' }, lineStyle: { color: '#38BDF8', width: 2 }, areaStyle: area('#38BDF8') },
     ],
   });
 }
